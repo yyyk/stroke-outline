@@ -128,12 +128,11 @@ if(EMSCRIPTEN)
     # And its base64 copy, which the package's init() falls back on, so that
     # js/src/wasm is complete for whatever compiles the package from source
     # (the docs site, the web sandbox) without building the package first.
-    # Emscripten runs on Node, and its toolchain file finds it for us.
-    if(NOT NODE_JS_EXECUTABLE)
-        find_program(NODE_JS_EXECUTABLE NAMES node nodejs REQUIRED)
-    endif()
+    # Emscripten runs on Node, so `node` is on the PATH whenever this builds.
+    # Looked up when building, not stored when configuring: a stored path
+    # breaks as soon as the Node version changes (e.g. with nvm).
     add_custom_command(TARGET ${TARGET_NAME}_wasm POST_BUILD
-        COMMAND "$<IF:$<CONFIG:Release>,${NODE_JS_EXECUTABLE},${CMAKE_COMMAND}>"
+        COMMAND "$<IF:$<CONFIG:Release>,node,${CMAKE_COMMAND}>"
             "$<IF:$<CONFIG:Release>,${CMAKE_CURRENT_SOURCE_DIR}/js/scripts/embed-wasm.mjs,-E>"
             "$<IF:$<CONFIG:Release>,${PACKAGE_WASM_DIR},true>"
         COMMENT "Writing the base64 copy of the WASM into js/src/wasm (Release builds only)"
