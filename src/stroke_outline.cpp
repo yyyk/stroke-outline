@@ -1206,7 +1206,7 @@ namespace stroke_outline
 			// right. Without it, the side is chosen once per subpath.
 			const bool aligned = subpath.is_closed && settings.align != StrokeAlign::Center;
 			ClipInput* defer =
-				!aligned ? nullptr :
+				!aligned      ? nullptr :
 				clip          ? &*clip :
 				settings.dash ? &aligned_dashes :
 								nullptr;
