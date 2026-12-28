@@ -420,6 +420,34 @@ TEST_CASE("dashed inside/outside strokes stay on their side of the shape")
 	}
 }
 
+TEST_CASE("dashed inside/outside strokes stay on their side at sharp corners")
+{
+	// Regression: butt-capped one-sided dashes were offset without clipping,
+	// as only round and square caps were thought to reach past the edge. But
+	// at a corner sharper than 90°, a butt end at (or just before) the corner
+	// pokes past the other edge, so the stroke flickered outside the shape
+	// as dashes moved through it. Every offset, so dashes end all round it.
+	// (A sharp triangle: its corners are about 31°, 31° and 118°.)
+	constexpr const char* kSharp = "M0 0 L100 0 L50 30 Z";
+	const Path shape = Path::from_svg(kSharp);
+	for (const LineCap cap: { LineCap::Butt, LineCap::Square, LineCap::Round })
+		for (const LineJoin join: { LineJoin::Round, LineJoin::Miter })
+		for (const StrokeAlign align: { StrokeAlign::Inside, StrokeAlign::Outside })
+			for (double offset = 0.0; offset < 30.0; offset += 0.5)
+			{
+				CAPTURE(static_cast<int>(cap));
+				CAPTURE(static_cast<int>(join));
+				CAPTURE(static_cast<int>(align));
+				CAPTURE(offset);
+				auto settings = dashed(align, cap, { 20, 10 });
+				settings.line_width = 4.0;
+				settings.line_join = join;
+				settings.dash->dash_offset = offset;
+				const auto out = build_outline(shape, settings);
+				CHECK(outline_stays(out, kSharp, align == StrokeAlign::Inside));
+			}
+}
+
 TEST_CASE("one-sided dashes match the clipped double-width dashes on straight edges")
 {
 	// Without clip_to_shape each dash is offset to one side with half caps; with

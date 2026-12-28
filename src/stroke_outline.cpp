@@ -1167,11 +1167,14 @@ namespace stroke_outline
 		// Outline points closer than this are the same point (1e-5 at width 10).
 		const double degenerate = settings.line_width * EPSILON.relative;
 
-		// Aligned dashes with round/square caps, when clip_to_shape is off: their
-		// caps reach past the dash's ends, which at a convex corner crosses the
-		// shape's edge, so only clipping them to the shape is right. Resolved
-		// separately from (and only when there's no) full clip_to_shape pass.
-		ClipInput capped_dashes;
+		// Aligned dashes, when clip_to_shape is off: a dash's end can reach past
+		// the shape's edge where it meets a corner. Round and square caps reach
+		// past the dash's end, which at a convex corner crosses the edge; a butt
+		// end is cut square to the path, which at a corner sharper than 90°
+		// pokes past the other edge. So only clipping them to the shape is
+		// right, whatever the cap. Resolved separately from (and only when
+		// there's no) full clip_to_shape pass.
+		ClipInput aligned_dashes;
 		const double w = settings.line_width;
 		const auto emit_dot =
 			[&](const DashDot& dot, std::pair<double, double> distances, ClipInput* defer) {
@@ -1204,10 +1207,9 @@ namespace stroke_outline
 			const bool aligned = subpath.is_closed && settings.align != StrokeAlign::Center;
 			ClipInput* defer =
 				!aligned ? nullptr :
-				clip     ? &*clip :
-				settings.dash && settings.line_cap != LineCap::Butt ?
-					   &capped_dashes :
-					   nullptr;
+				clip          ? &*clip :
+				settings.dash ? &aligned_dashes :
+								nullptr;
 			const auto distances =
 				defer ?
 					std::optional { std::pair { w, -w } } :
@@ -1232,8 +1234,8 @@ namespace stroke_outline
 			}
 
 			// Dash this subpath on its own, so its dashes keep its alignment: each
-			// dash is an open stroke offset to the same side (butt caps), or a
-			// double-width stroke clipped to the fill like the subpath would be.
+			// dash, aligned, is a double-width stroke clipped to the fill like the
+			// subpath would be; centred, an open stroke as it is.
 			std::vector<DashDot> dots;
 			const auto dashed = dash_path(subpath_commands(subpath), *settings.dash, dots);
 			for (const auto& dash: split_subpaths(dashed))
@@ -1249,11 +1251,11 @@ namespace stroke_outline
 				emit_dot(dot, *distances, defer);
 		}
 
-		if (!capped_dashes.outline.empty())
+		if (!aligned_dashes.outline.empty())
 		{
 			const auto resolved = resolve_stroke_outline(
-				remove_degenerate_lines(capped_dashes.outline, degenerate),
-				capped_dashes.coverage,
+				remove_degenerate_lines(aligned_dashes.outline, degenerate),
+				aligned_dashes.coverage,
 				commands,
 				settings.fill_rule,
 				settings.align);

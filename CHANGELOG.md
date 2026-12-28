@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/) (while the version is 0.x, minor
 versions may change the API).
 
+## [0.1.9] - 2026-12-29
+
+### Fixed
+
+- Dashed inside/outside strokes with butt caps stay on their side of the
+  shape at corners sharper than 90°: a dash ending at (or just before) such a
+  corner used to poke past the other edge, as only round and square caps were
+  clipped to the shape. Aligned dashes are now clipped whatever their cap.
+
 ## [0.1.8] - 2026-11-20
 
 ### Added
@@ -155,6 +164,7 @@ WebAssembly.
 - TypeScript types included. The WebAssembly binary is embedded, so it works
   in browsers, workers and Node 20+ with no bundler setup.
 
+[0.1.9]: https://github.com/yyyk/stroke-outline/releases/tag/v0.1.9
 [0.1.8]: https://github.com/yyyk/stroke-outline/releases/tag/v0.1.8
 [0.1.7]: https://github.com/yyyk/stroke-outline/releases/tag/v0.1.7
 [0.1.6]: https://github.com/yyyk/stroke-outline/releases/tag/v0.1.6
