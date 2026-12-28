@@ -432,20 +432,20 @@ TEST_CASE("dashed inside/outside strokes stay on their side at sharp corners")
 	const Path shape = Path::from_svg(kSharp);
 	for (const LineCap cap: { LineCap::Butt, LineCap::Square, LineCap::Round })
 		for (const LineJoin join: { LineJoin::Round, LineJoin::Miter })
-		for (const StrokeAlign align: { StrokeAlign::Inside, StrokeAlign::Outside })
-			for (double offset = 0.0; offset < 30.0; offset += 0.5)
-			{
-				CAPTURE(static_cast<int>(cap));
-				CAPTURE(static_cast<int>(join));
-				CAPTURE(static_cast<int>(align));
-				CAPTURE(offset);
-				auto settings = dashed(align, cap, { 20, 10 });
-				settings.line_width = 4.0;
-				settings.line_join = join;
-				settings.dash->dash_offset = offset;
-				const auto out = build_outline(shape, settings);
-				CHECK(outline_stays(out, kSharp, align == StrokeAlign::Inside));
-			}
+			for (const StrokeAlign align: { StrokeAlign::Inside, StrokeAlign::Outside })
+				for (double offset = 0.0; offset < 30.0; offset += 0.5)
+				{
+					CAPTURE(static_cast<int>(cap));
+					CAPTURE(static_cast<int>(join));
+					CAPTURE(static_cast<int>(align));
+					CAPTURE(offset);
+					auto settings = dashed(align, cap, { 20, 10 });
+					settings.line_width = 4.0;
+					settings.line_join = join;
+					settings.dash->dash_offset = offset;
+					const auto out = build_outline(shape, settings);
+					CHECK(outline_stays(out, kSharp, align == StrokeAlign::Inside));
+				}
 }
 
 TEST_CASE("one-sided dashes match the clipped double-width dashes on straight edges")
